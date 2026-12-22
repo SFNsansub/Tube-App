@@ -1,0 +1,22 @@
+{
+  "name": "tube",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native-community/netinfo": "^12.0.1",
+    "expo": "~58.1.5",
+    "expo-dev-client": "~58.0.23",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-webview": "^14.0.1"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "test": "node --test"
+  },
+  "private": true
+}

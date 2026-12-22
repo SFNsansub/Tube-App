@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Tube",
+    "slug": "tube",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.personal.tube",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "platforms": [
+      "ios"
+    ]
+  }
+}

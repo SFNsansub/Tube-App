@@ -1,0 +1,40 @@
+name: Build iPhone app
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Release = standalone app. Debug = loads code from your PC for development."
+        type: choice
+        options: [Release, Debug]
+        default: Release
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Compile (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -workspace Tube.xcworkspace -scheme Tube \
+            -configuration "${{ inputs.configuration }}" -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R "ios/build/Build/Products/${{ inputs.configuration }}-iphoneos/Tube.app" Payload/
+          zip -qr Tube.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tube-${{ inputs.configuration }}
+          path: Tube.ipa
