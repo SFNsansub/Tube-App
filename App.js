@@ -145,6 +145,7 @@ function Browser() {
       <View style={styles.bar}>
         <Button label="Back" disabled={!canGoBack} onPress={() => web.current?.goBack()} />
         <Button label="Home" onPress={() => run(`location.href=${JSON.stringify(HOME)}`)} />
+        <Button label="Macro" disabled={!status.videoId} onPress={() => run('window.__tube && window.__tube.macro()')} />
         <Button label={`${playing ?? labelFor(prefs[net.kind])} · ${net.kind === 'wifi' ? 'Wi-Fi' : 'Mobile'}`} onPress={() => setSheet(true)} />
         <Button label="PiP" disabled={!status.videoId} onPress={() => run('window.__tube && window.__tube.pip()')} />
         <Button label="Retry" onPress={() => run('window.__tube ? window.__tube.retry() : location.reload()')} />
@@ -208,7 +209,21 @@ const styles = StyleSheet.create({
   off: { color: '#555' },
   dim: { color: '#aaa', fontSize: 13, marginBottom: 8 },
   heading: { color: '#fff', fontSize: 16, fontWeight: '600', marginTop: 16, marginBottom: 8 },
-  bar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#333' },
+  bar: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    bottom: 8,
+    minHeight: 52,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    borderRadius: 26,
+    backgroundColor: 'rgba(38,38,38,0.96)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#555',
+  },
   button: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 4, backgroundColor: '#262626' },
   sheet: { maxHeight: '75%', backgroundColor: '#1c1c1c', paddingHorizontal: 16, borderTopLeftRadius: 14, borderTopRightRadius: 14 },

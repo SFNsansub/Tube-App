@@ -10,7 +10,7 @@ function setup(config, { levels = ['hd1080', 'hd720', 'large', 'medium', 'small'
   const messages = [], calls = [];
   const video = { currentTime: 1, paused: false, ended: false, videoWidth: 256, videoHeight: 144, end: 5,
     get buffered() { return { length: 1, end: () => this.end }; },
-    pause() { this.paused = true; }, play() { this.paused = false; },
+    pause() { this.paused = true; }, play() { calls.push(['play']); this.paused = false; },
     webkitPresentationMode: 'inline',
     webkitSupportsPresentationMode: () => true,
     webkitSetPresentationMode(mode) { calls.push(['presentation', mode]); this.webkitPresentationMode = mode; } };
@@ -92,6 +92,15 @@ test('app background enters PiP and foreground returns to inline', () => {
   assert.deepEqual(t.calls.find((c) => c[0] === 'presentation'), ['presentation', 'picture-in-picture']);
   t.window.__tube.background(false);
   assert.deepEqual(t.calls.filter((c) => c[0] === 'presentation').at(-1), ['presentation', 'inline']);
+});
+test('background macro starts playback and keeps PiP active', () => {
+  const t = setup(mobile);
+  t.video.paused = true;
+  t.window.__tube.macro();
+  assert.equal(t.video.paused, false);
+  assert.deepEqual(t.calls.find((c) => c[0] === 'presentation'), ['presentation', 'picture-in-picture']);
+  t.run(2);
+  assert.equal(t.video.paused, false);
 });
 test('no recovery while paused, offline, or still downloading', () => {
   const paused = setup(mobile); paused.run(3, true); paused.video.paused = true; paused.run(60);

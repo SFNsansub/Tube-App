@@ -63,9 +63,28 @@ export const PAGE_SCRIPT = `
     return true;
   }
 
+  var videoKeepAlive = false;
+  function keepPlaying(v) {
+    if (!v || v.ended || v.paused === false) return;
+    try {
+      var promise = v.play();
+      if (promise && promise.catch) promise.catch(function () {});
+    } catch (e) {}
+  }
+
+  if (document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        var v = videoEl(player());
+        keepPlaying(v);
+      }
+    });
+  }
+
   function tick() {
     var p = player(), v = videoEl(p);
     if (!p || !v) { send({ type: 'status', videoId: null }); return; }
+    if (videoKeepAlive) keepPlaying(v);
     var id = videoId(p);
     if (id !== s.id) s = fresh(id);
     var ad = !!(p.classList && p.classList.contains('ad-showing'));
@@ -154,13 +173,26 @@ export const PAGE_SCRIPT = `
       var v = videoEl(player()), mode = 'picture-in-picture';
       if (!v) return;
       if (!active) {
+        videoKeepAlive = false;
         if (v.webkitSupportsPresentationMode && v.webkitPresentationMode === mode)
           v.webkitSetPresentationMode('inline');
         return;
       }
+      videoKeepAlive = true;
       try { if (v.paused) v.play(); } catch (e) {}
       if (!v.webkitSupportsPresentationMode || !v.webkitSupportsPresentationMode(mode)) return;
       if (v.webkitPresentationMode !== mode) v.webkitSetPresentationMode(mode);
+    },
+    macro: function () {
+      var v = videoEl(player());
+      if (!v) return post({ type: 'pip', message: 'Open a video first.' });
+      keepPlaying(v);
+      this.background(true);
+      setTimeout(function () {
+        keepPlaying(v);
+        if (v.webkitPresentationMode !== 'picture-in-picture')
+          window.__tube.background(true);
+      }, 300);
     },
     pip: function () {
       var v = videoEl(player()), mode = 'picture-in-picture';

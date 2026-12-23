@@ -12,7 +12,8 @@ simulated player, the JavaScript bundles for iOS, and the iOS project generates.
 | One-off quality for a single video | Yes, needs testing |
 | Stall detection and recovery | Yes, needs testing |
 | Picture-in-picture | Automatic on app background and manual button, needs testing |
-| Background / lock-screen audio | Uses iOS PiP/audio fallback; native lock-screen controls are not implemented |
+| Floating controls with background macro | Implemented; app-home minimizing remains iOS-controlled |
+| Background / lock-screen audio | Uses iOS PiP/audio fallback and keep-playing recovery; native lock-screen controls are not implemented |
 | Ad overlay filtering | Limited: hides player overlay chrome, not served video ads |
 
 ## Install from Windows
