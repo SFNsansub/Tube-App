@@ -11,8 +11,8 @@ simulated player, the JavaScript bundles for iOS, and the iOS project generates.
 | 144p on mobile data, 1080p on Wi-Fi, saved between launches | Yes, needs testing |
 | One-off quality for a single video | Yes, needs testing |
 | Stall detection and recovery | Yes, needs testing |
-| Picture-in-picture | Attempted, needs testing |
-| Background / lock-screen audio | No: YouTube reserves it for Premium |
+| Picture-in-picture | Automatic on app background and manual button, needs testing |
+| Background / lock-screen audio | Uses iOS PiP/audio fallback; native lock-screen controls are not implemented |
 | Ad overlay filtering | Limited: hides player overlay chrome, not served video ads |
 
 ## Install from Windows
@@ -45,8 +45,9 @@ Use a long, non-music video that offers 1080p.
 5. **One-off choice:** pick 360p, then open another video. It should be back on the default.
 6. **Persistence:** change a default, close the app fully, reopen.
 7. **Recovery:** switch to a very weak signal. Expect "Buffering…", then recovery or "Retry".
-8. **PiP:** press PiP. If refused, go full screen and use the button there. Then go to the
-   Home Screen and check it keeps playing.
+8. **PiP:** press PiP or swipe to the Home Screen while a video is playing. The app should
+   enter PiP automatically; if iOS refuses the automatic transition, use the PiP button or
+   the full-screen player control. Lock the screen and confirm playback continues.
 
 If step 2 or 3 fails, stop there and report what the quality button shows.
 

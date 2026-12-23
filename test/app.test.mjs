@@ -10,7 +10,10 @@ function setup(config, { levels = ['hd1080', 'hd720', 'large', 'medium', 'small'
   const messages = [], calls = [];
   const video = { currentTime: 1, paused: false, ended: false, videoWidth: 256, videoHeight: 144, end: 5,
     get buffered() { return { length: 1, end: () => this.end }; },
-    pause() { this.paused = true; }, play() { this.paused = false; } };
+    pause() { this.paused = true; }, play() { this.paused = false; },
+    webkitPresentationMode: 'inline',
+    webkitSupportsPresentationMode: () => true,
+    webkitSetPresentationMode(mode) { calls.push(['presentation', mode]); this.webkitPresentationMode = mode; } };
   let quality = 'large', id = 'abc';
   const player = {
     classList: { contains: () => false }, querySelector: () => video,
@@ -82,6 +85,13 @@ test('automatic reloads are capped at two per video', () => {
   const t = setup(mobile); t.run(3, true);
   for (let i = 0; i < 5; i++) { t.run(25); t.run(2, true); }
   assert.equal(t.count('load'), 2);
+});
+test('app background enters PiP and foreground returns to inline', () => {
+  const t = setup(mobile); t.run(3, true);
+  t.window.__tube.background(true);
+  assert.deepEqual(t.calls.find((c) => c[0] === 'presentation'), ['presentation', 'picture-in-picture']);
+  t.window.__tube.background(false);
+  assert.deepEqual(t.calls.filter((c) => c[0] === 'presentation').at(-1), ['presentation', 'inline']);
 });
 test('no recovery while paused, offline, or still downloading', () => {
   const paused = setup(mobile); paused.run(3, true); paused.video.paused = true; paused.run(60);

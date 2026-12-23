@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
@@ -52,6 +52,19 @@ function Browser() {
   const run = useCallback((js) => web.current?.injectJavaScript(`${js};true;`), []);
   const push = useCallback(() => run(`window.__tube && window.__tube.configure(${configJson})`), [run, configJson]);
   useEffect(() => { if (ready) push(); }, [ready, push]);
+
+  useEffect(() => {
+    let previous = AppState.currentState;
+    const subscription = AppState.addEventListener('change', (next) => {
+      if ((next === 'inactive' || next === 'background') && previous === 'active') {
+        run('window.__tube && window.__tube.background(true)');
+      } else if (next === 'active' && previous !== 'active') {
+        run('window.__tube && window.__tube.background(false)');
+      }
+      previous = next;
+    });
+    return () => subscription.remove();
+  }, [run]);
 
   const savePref = (network, quality) => {
     const next = { ...prefs, [network]: quality };

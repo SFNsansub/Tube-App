@@ -150,6 +150,18 @@ export const PAGE_SCRIPT = `
       s.allow = true;
       var v = videoEl(player()); if (v) v.play();
     },
+    background: function (active) {
+      var v = videoEl(player()), mode = 'picture-in-picture';
+      if (!v) return;
+      if (!active) {
+        if (v.webkitSupportsPresentationMode && v.webkitPresentationMode === mode)
+          v.webkitSetPresentationMode('inline');
+        return;
+      }
+      try { if (v.paused) v.play(); } catch (e) {}
+      if (!v.webkitSupportsPresentationMode || !v.webkitSupportsPresentationMode(mode)) return;
+      if (v.webkitPresentationMode !== mode) v.webkitSetPresentationMode(mode);
+    },
     pip: function () {
       var v = videoEl(player()), mode = 'picture-in-picture';
       if (!v) return post({ type: 'pip', message: 'Open a video first.' });
